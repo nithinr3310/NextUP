@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: nextup
+      POSTGRES_USER: nextup
+      POSTGRES_PASSWORD: nextup
+    volumes:
+      - nextup-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextup -d nextup"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    ports:
+      - "8081:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/nextup
+      DATABASE_USER: nextup
+      DATABASE_PASSWORD: nextup
+      SESSION_COOKIE_SECURE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  nextup-data:
