@@ -219,6 +219,7 @@ function Share({ code }) {
   return <aside className="panel share">
     <h2><QrCode size={19}/> Share queue</h2>
     {qr && <img src={qr} width="168" height="168" alt="QR code that opens the queue join page"/>}
+    <div className="share-code">Queue code <code>{code}</code></div>
     <input readOnly value={url} aria-label="Public queue link" onFocus={event => event.currentTarget.select()}/>
     <div className="buttons">
       <button onClick={async () => {
@@ -227,6 +228,7 @@ function Share({ code }) {
       }}><Copy size={15}/> Copy link</button>
       <Link className="button" to={'/join/' + code} target="_blank" rel="noopener">Open join page</Link>
     </div>
+    {qr && <a className="text-link" href={qr} download={'nextup-' + code + '.png'}>Download QR code</a>}
     <span role="status" className="muted">{copyState}</span>
   </aside>;
 }
@@ -339,7 +341,8 @@ function QueueJoin({ code }) {
           <Metric label="Estimated wait" value={ticket.estimatedMinutes + ' min'}/>
         </>}
       </div>
-      <ErrorMessage error={action.error || tracking.error}/>
+      {tracking.error && <p role="status" className="error">Showing your last known place. Reconnecting…</p>}
+      <ErrorMessage error={action.error}/>
       {ticket.status === 'WAITING' && <button disabled={action.pending} onClick={() => action.run(async () => {
         await api('/public/tokens/' + ticket.id + '/cancel', { method: 'POST', key: saved.key }); tracking.refresh();
       })}>Cancel ticket</button>}
