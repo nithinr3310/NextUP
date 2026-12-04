@@ -80,35 +80,51 @@ function Badge({ status }) {
   return <span className={`badge ${status.toLowerCase()}`}>{status.toLowerCase()}</span>;
 }
 
+function QueuePreview() {
+  const [serving, setServing] = useState(4);
+  const yourNumber = 8;
+  const yourTurn = serving === yourNumber;
+  const ahead = Math.max(0, yourNumber - serving - 1);
+  const minutes = (yourNumber - serving) * 3;
+  const number = value => 'A' + String(value).padStart(3, '0');
+
+  return <aside className="station-board" aria-label="Interactive queue demo">
+    <div className="board-top">
+      <span className="board-brand"><span className="board-mark" aria-hidden="true">N</span> STUDENT SERVICES</span>
+      <span className="board-live">INTERACTIVE DEMO</span>
+    </div>
+    <div className="board-content" aria-live="polite" aria-atomic="true">
+      <div className="board-section-label">NOW SERVING</div>
+      <div className="serving-number">{number(serving)}</div>
+      <div className="board-divider"><span/> YOUR TICKET</div>
+      <div className="board-ticket">
+        <div><span className="board-section-label">YOUR NUMBER</span><strong>{number(yourNumber)}</strong></div>
+        <div className="board-ticket-side">
+          <strong>{yourTurn ? 'It’s your turn' : ahead ? ahead + (ahead === 1 ? ' person ahead' : ' people ahead') : 'You’re next'}</strong>
+          <span className="board-eta">{yourTurn ? 'Go to the counter' : 'Est. ' + minutes + ' min'}</span>
+        </div>
+      </div>
+      <div className="queue-track" aria-hidden="true">
+        {[4, 5, 6, 7, 8].map(value => <span key={value} className={value === serving ? 'track-current' : value < serving ? 'track-done' : ''}/>)}
+      </div>
+    </div>
+    <button className="preview-action" onClick={() => setServing(yourTurn ? 4 : serving + 1)}>
+      {yourTurn ? 'Replay demo' : 'Call next ticket'} <ArrowRight size={18}/>
+    </button>
+  </aside>;
+}
+
 function Home() {
   return <main className="home">
     <section className="hero">
-      <p className="eyebrow"><span className="live-dot"/> A calmer way to wait</p>
       <h1>Make room<br/>for <em>your day.</em></h1>
-      <p>Take a number without standing in line. Keep your place, see the wait, and come back when it’s time.</p>
+      <p>Take a number from your phone. Check your place in line and come back when your ticket is called.</p>
       <div className="buttons">
-        <Link className="button primary" to="/join">Find your queue <ArrowRight size={17}/></Link>
-        <Link className="quiet-link" to="/register">I manage a service <ArrowRight size={15}/></Link>
+        <Link className="button primary" to="/join">Join a queue <ArrowRight size={17}/></Link>
+        <Link className="quiet-link" to="/register">Create a queue <ArrowRight size={15}/></Link>
       </div>
-      <div className="trust-line"><span>01</span> Join from your phone <i/> <span>02</span> Keep your place <i/> <span>03</span> Arrive on time</div>
     </section>
-    <aside className="station-board" aria-label="Example live queue board">
-      <div className="board-top"><span className="board-brand"><span className="board-mark">N</span> NEXTUP <span className="board-slash">/</span> STUDENT SERVICES</span><span className="board-live"><span className="live-dot"/> LIVE</span></div>
-      <div className="board-content">
-        <div className="board-section-label">NOW SERVING</div>
-        <div className="serving-number">A<span>04</span></div>
-        <div className="board-divider"><span/> YOUR PLACE IN LINE</div>
-        <div className="board-ticket">
-          <div><span className="board-section-label">YOUR NUMBER</span><strong>A08</strong></div>
-          <div className="board-ticket-side"><span className="ticket-state"><span className="live-dot"/> IN THE QUEUE</span><span className="board-eta"><Clock size={16}/> About 12 min</span></div>
-        </div>
-        <div className="queue-track" aria-label="Three people ahead of you">
-          <span className="track-done"/><span className="track-done"/><span className="track-current"/><span/><span/><span/><span/>
-        </div>
-        <div className="board-foot"><span>03 PEOPLE AHEAD</span><span>ESTIMATED WAIT</span></div>
-      </div>
-      <div className="board-bottom"><span>STAY IN YOUR FLOW</span><span>YOU’RE RIGHT ON TRACK <ArrowRight size={14}/></span></div>
-    </aside>
+    <QueuePreview/>
   </main>;
 }
 
@@ -311,7 +327,7 @@ function QueueJoin({ code }) {
     if (tracking.error?.status === 404) return <main className="narrow panel"><ErrorMessage error={tracking.error}/><button onClick={clear}>Back to queue</button></main>;
     if (!ticket) return <main className="narrow panel">{tracking.error ? <ErrorMessage error={tracking.error}/> : <p role="status">Loading ticket…</p>}</main>;
     const statusText = { WAITING: 'Waiting for your turn', SERVING: 'It’s your turn', COMPLETED: 'Service completed', CANCELLED: 'Ticket cancelled', SKIPPED: 'Ticket skipped' };
-    return <main className="narrow panel ticket">
+    return <main className="narrow panel ticket" data-status={ticket.status}>
       <span className="label">{ticket.queue.name}</span>
       <p className="ticket-number">{ticket.number}</p>
       <h1 role="status">{statusText[ticket.status]}</h1>
