@@ -83,20 +83,31 @@ function Badge({ status }) {
 function Home() {
   return <main className="home">
     <section className="hero">
-      <h1>Your turn,<br />from anywhere.</h1>
-      <p>Join a queue from your phone, see how long you might wait, and come back when your number is called.</p>
+      <p className="eyebrow"><span className="live-dot"/> A calmer way to wait</p>
+      <h1>Make room<br/>for <em>your day.</em></h1>
+      <p>Take a number without standing in line. Keep your place, see the wait, and come back when it’s time.</p>
       <div className="buttons">
-        <Link className="button primary" to="/join">Join a queue <ArrowRight size={17}/></Link>
-        <Link className="button" to="/register">Create a queue</Link>
+        <Link className="button primary" to="/join">Find your queue <ArrowRight size={17}/></Link>
+        <Link className="quiet-link" to="/register">I manage a service <ArrowRight size={15}/></Link>
       </div>
+      <div className="trust-line"><span>01</span> Join from your phone <i/> <span>02</span> Keep your place <i/> <span>03</span> Arrive on time</div>
     </section>
-    <aside className="sample" aria-label="Sample ticket">
-      <div className="row"><span className="label"><ListOrdered size={17}/> Sample ticket</span><Badge status="WAITING"/></div>
-      <p className="ticket-number">A008</p>
-      <div className="metrics">
-        <Metric label="People ahead" value="3" icon={Users}/>
-        <Metric label="Estimated wait" value="12 min" icon={Clock}/>
+    <aside className="station-board" aria-label="Example live queue board">
+      <div className="board-top"><span className="board-brand"><span className="board-mark">N</span> NEXTUP <span className="board-slash">/</span> STUDENT SERVICES</span><span className="board-live"><span className="live-dot"/> LIVE</span></div>
+      <div className="board-content">
+        <div className="board-section-label">NOW SERVING</div>
+        <div className="serving-number">A<span>04</span></div>
+        <div className="board-divider"><span/> YOUR PLACE IN LINE</div>
+        <div className="board-ticket">
+          <div><span className="board-section-label">YOUR NUMBER</span><strong>A08</strong></div>
+          <div className="board-ticket-side"><span className="ticket-state"><span className="live-dot"/> IN THE QUEUE</span><span className="board-eta"><Clock size={16}/> About 12 min</span></div>
+        </div>
+        <div className="queue-track" aria-label="Three people ahead of you">
+          <span className="track-done"/><span className="track-done"/><span className="track-current"/><span/><span/><span/><span/>
+        </div>
+        <div className="board-foot"><span>03 PEOPLE AHEAD</span><span>ESTIMATED WAIT</span></div>
       </div>
+      <div className="board-bottom"><span>STAY IN YOUR FLOW</span><span>YOU’RE RIGHT ON TRACK <ArrowRight size={14}/></span></div>
     </aside>
   </main>;
 }
