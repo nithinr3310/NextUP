@@ -80,24 +80,51 @@ function Badge({ status }) {
   return <span className={`badge ${status.toLowerCase()}`}>{status.toLowerCase()}</span>;
 }
 
+function QueuePreview() {
+  const [serving, setServing] = useState(4);
+  const yourNumber = 8;
+  const yourTurn = serving === yourNumber;
+  const ahead = Math.max(0, yourNumber - serving - 1);
+  const minutes = (yourNumber - serving) * 3;
+  const number = value => 'A' + String(value).padStart(3, '0');
+
+  return <aside className="station-board" aria-label="Interactive queue demo">
+    <div className="board-top">
+      <span className="board-brand"><span className="board-mark" aria-hidden="true">N</span> STUDENT SERVICES</span>
+      <span className="board-live">INTERACTIVE DEMO</span>
+    </div>
+    <div className="board-content" aria-live="polite" aria-atomic="true">
+      <div className="board-section-label">NOW SERVING</div>
+      <div className="serving-number">{number(serving)}</div>
+      <div className="board-divider"><span/> YOUR TICKET</div>
+      <div className="board-ticket">
+        <div><span className="board-section-label">YOUR NUMBER</span><strong>{number(yourNumber)}</strong></div>
+        <div className="board-ticket-side">
+          <strong>{yourTurn ? 'It’s your turn' : ahead ? ahead + (ahead === 1 ? ' person ahead' : ' people ahead') : 'You’re next'}</strong>
+          <span className="board-eta">{yourTurn ? 'Go to the counter' : 'Est. ' + minutes + ' min'}</span>
+        </div>
+      </div>
+      <div className="queue-track" aria-hidden="true">
+        {[4, 5, 6, 7, 8].map(value => <span key={value} className={value === serving ? 'track-current' : value < serving ? 'track-done' : ''}/>)}
+      </div>
+    </div>
+    <button className="preview-action" onClick={() => setServing(yourTurn ? 4 : serving + 1)}>
+      {yourTurn ? 'Replay demo' : 'Call next ticket'} <ArrowRight size={18}/>
+    </button>
+  </aside>;
+}
+
 function Home() {
   return <main className="home">
     <section className="hero">
-      <h1>Your turn,<br />from anywhere.</h1>
-      <p>Join a queue from your phone, see how long you might wait, and come back when your number is called.</p>
+      <h1>Make room<br/>for <em>your day.</em></h1>
+      <p>Take a number from your phone. Check your place in line and come back when your ticket is called.</p>
       <div className="buttons">
         <Link className="button primary" to="/join">Join a queue <ArrowRight size={17}/></Link>
-        <Link className="button" to="/register">Create a queue</Link>
+        <Link className="quiet-link" to="/register">Create a queue <ArrowRight size={15}/></Link>
       </div>
     </section>
-    <aside className="sample" aria-label="Sample ticket">
-      <div className="row"><span className="label"><ListOrdered size={17}/> Sample ticket</span><Badge status="WAITING"/></div>
-      <p className="ticket-number">A008</p>
-      <div className="metrics">
-        <Metric label="People ahead" value="3" icon={Users}/>
-        <Metric label="Estimated wait" value="12 min" icon={Clock}/>
-      </div>
-    </aside>
+    <QueuePreview/>
   </main>;
 }
 
@@ -192,6 +219,7 @@ function Share({ code }) {
   return <aside className="panel share">
     <h2><QrCode size={19}/> Share queue</h2>
     {qr && <img src={qr} width="168" height="168" alt="QR code that opens the queue join page"/>}
+    <div className="share-code">Queue code <code>{code}</code></div>
     <input readOnly value={url} aria-label="Public queue link" onFocus={event => event.currentTarget.select()}/>
     <div className="buttons">
       <button onClick={async () => {
@@ -200,6 +228,7 @@ function Share({ code }) {
       }}><Copy size={15}/> Copy link</button>
       <Link className="button" to={'/join/' + code} target="_blank" rel="noopener">Open join page</Link>
     </div>
+    {qr && <a className="text-link" href={qr} download={'nextup-' + code + '.png'}>Download QR code</a>}
     <span role="status" className="muted">{copyState}</span>
   </aside>;
 }
@@ -300,7 +329,7 @@ function QueueJoin({ code }) {
     if (tracking.error?.status === 404) return <main className="narrow panel"><ErrorMessage error={tracking.error}/><button onClick={clear}>Back to queue</button></main>;
     if (!ticket) return <main className="narrow panel">{tracking.error ? <ErrorMessage error={tracking.error}/> : <p role="status">Loading ticket…</p>}</main>;
     const statusText = { WAITING: 'Waiting for your turn', SERVING: 'It’s your turn', COMPLETED: 'Service completed', CANCELLED: 'Ticket cancelled', SKIPPED: 'Ticket skipped' };
-    return <main className="narrow panel ticket">
+    return <main className="narrow panel ticket" data-status={ticket.status}>
       <span className="label">{ticket.queue.name}</span>
       <p className="ticket-number">{ticket.number}</p>
       <h1 role="status">{statusText[ticket.status]}</h1>
@@ -312,7 +341,8 @@ function QueueJoin({ code }) {
           <Metric label="Estimated wait" value={ticket.estimatedMinutes + ' min'}/>
         </>}
       </div>
-      <ErrorMessage error={action.error || tracking.error}/>
+      {tracking.error && <p role="status" className="error">Showing your last known place. Reconnecting…</p>}
+      <ErrorMessage error={action.error}/>
       {ticket.status === 'WAITING' && <button disabled={action.pending} onClick={() => action.run(async () => {
         await api('/public/tokens/' + ticket.id + '/cancel', { method: 'POST', key: saved.key }); tracking.refresh();
       })}>Cancel ticket</button>}
